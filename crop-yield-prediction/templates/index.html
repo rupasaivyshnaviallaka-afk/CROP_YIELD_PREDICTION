@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crop Yield Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --field: #1f4d2b;
+            --field-dark: #143520;
+            --leaf: #4f8a3c;
+            --wheat: #e3b04b;
+            --soil: #5a3e2b;
+            --mist: #eaf1e4;
+            --ink: #1b2a1f;
+        }
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            color: var(--ink);
+            background:
+                linear-gradient(180deg, #dbe9d0 0%, var(--mist) 45%, #f6f8f1 100%);
+            min-height: 100vh;
+        }
+        h1, h2, h3 { font-family: 'Bitter', serif; }
+
+        .shell {
+            max-width: 980px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 18px 50px rgba(20, 53, 32, .18);
+            background: #fff;
+        }
+
+        /* Left panel: crop-row stripes */
+        .side {
+            color: #fff;
+            padding: 2.5rem 2rem;
+            background:
+                repeating-linear-gradient(
+                    100deg,
+                    rgba(255,255,255,.05) 0 14px,
+                    rgba(255,255,255,0) 14px 28px),
+                linear-gradient(160deg, var(--field) 0%, var(--field-dark) 100%);
+            border-bottom: 6px solid var(--wheat);
+        }
+        .side h1 { font-size: 1.9rem; line-height: 1.25; }
+        .side p { color: #cfe3c6; }
+        .side .hint {
+            margin-top: 1.5rem;
+            padding: .9rem 1rem;
+            border-left: 4px solid var(--wheat);
+            background: rgba(255,255,255,.08);
+            border-radius: 0 10px 10px 0;
+            font-size: .92rem;
+        }
+
+        /* Form */
+        .form-pane { padding: 2.5rem 2rem; }
+        .group-title {
+            font-family: 'Bitter', serif;
+            font-size: 1.05rem;
+            color: var(--field);
+            margin-bottom: .75rem;
+            padding-bottom: .4rem;
+            border-bottom: 2px solid var(--mist);
+        }
+        .form-label { font-weight: 700; font-size: .9rem; color: var(--soil); }
+        .form-control {
+            border: 1.5px solid #d3ddc9;
+            border-radius: 10px;
+            padding: .6rem .8rem;
+            background: #fbfdf8;
+        }
+        .form-control:focus {
+            border-color: var(--leaf);
+            box-shadow: 0 0 0 .25rem rgba(79, 138, 60, .2);
+            background: #fff;
+        }
+        .btn-predict {
+            background: var(--field);
+            color: #fff;
+            font-weight: 700;
+            padding: .8rem;
+            border: 0;
+            border-radius: 12px;
+            transition: background .2s, transform .1s;
+        }
+        .btn-predict:hover { background: var(--leaf); color: #fff; }
+        .btn-predict:active { transform: translateY(1px); }
+        .btn-predict:focus-visible { outline: 3px solid var(--wheat); outline-offset: 2px; }
+
+        /* Result */
+        .result {
+            margin-top: 1.5rem;
+            padding: 1.25rem 1.5rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fff6dc, #fbe7aa);
+            border: 1.5px solid var(--wheat);
+            text-align: center;
+            animation: pop .4s ease-out;
+        }
+        .result .label { color: var(--soil); font-weight: 600; margin: 0; }
+        .result .value {
+            font-family: 'Bitter', serif;
+            font-size: 2.2rem;
+            color: var(--field);
+            line-height: 1.2;
+        }
+        .result .unit { color: var(--soil); font-weight: 600; }
+        @keyframes pop {
+            from { opacity: 0; transform: scale(.96); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .result { animation: none; }
+            .btn-predict { transition: none; }
+        }
+        @media (min-width: 768px) {
+            .side { border-bottom: 0; border-right: 6px solid var(--wheat); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="shell mx-auto">
+            <div class="row g-0">
+
+                <!-- Left info panel -->
+                <div class="col-md-4 side">
+                    <h1>Crop Yield Prediction</h1>
+                    <p class="mt-3">Enter the growing conditions for a country and crop to estimate the expected yield.</p>
+                    <div class="hint">
+                        Yield is shown in hectograms per hectare (hg/ha).
+                    </div>
+                </div>
+
+                <!-- Form panel -->
+                <div class="col-md-8 form-pane">
+                    <form action="/predict" method="POST">
+
+                        <h2 class="group-title">Location and crop</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="Area">Country (Area)</label>
+                                <input type="text" id="Area" name="Area" class="form-control" placeholder="e.g. Albania" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="Item">Crop (Item)</label>
+                                <input type="text" id="Item" name="Item" class="form-control" placeholder="e.g. Maize" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="Year">Year</label>
+                                <input type="number" id="Year" name="Year" class="form-control" placeholder="e.g. 2013" required>
+                            </div>
+                        </div>
+
+                        <h2 class="group-title">Growing conditions</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="rain">Average rainfall (mm/year)</label>
+                                <input type="number" step="any" id="rain" name="average_rain_fall_mm_per_year" class="form-control" placeholder="e.g. 1485.0" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="temp">Average temperature (°C)</label>
+                                <input type="number" step="any" id="temp" name="avg_temp" class="form-control" placeholder="e.g. 16.37" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="pest">Pesticides (tonnes)</label>
+                                <input type="number" step="any" id="pest" name="pesticides_tonnes" class="form-control" placeholder="e.g. 121.00" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-predict w-100">Predict yield</button>
+                    </form>
+
+                    <!-- Display Predicted Result -->
+                    {% if prediction %}
+                        <div class="result" role="status">
+                            <p class="label">Predicted yield</p>
+                            <div class="value">{{ prediction }}</div>
+                            <div class="unit">hg/ha</div>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>
