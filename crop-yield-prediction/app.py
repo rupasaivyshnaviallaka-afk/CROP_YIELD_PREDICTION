@@ -4,8 +4,18 @@ import pickle
 import sklearn
 print(sklearn.__version__)
 #loading models
-dtr = pickle.load(open('models/dtr.pkl','rb'))
-preprocessor = pickle.load(open('models/preprocessor.pkl','rb'))
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+dtr_path = os.path.join(BASE_DIR, 'models', 'dtr.pkl')
+preprocessor_path = os.path.join(BASE_DIR, 'models', 'preprocessor.pkl')
+
+with open(dtr_path, 'rb') as f:
+    dtr = pickle.load(f)
+
+with open(preprocessor_path, 'rb') as f:
+    preprocessor = pickle.load(f)
 
 #flask app
 app = Flask(__name__)
